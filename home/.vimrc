@@ -236,8 +236,9 @@ endfunction
 " Diff against the nearest ancestor that is a local branch tip, within 10
 " commits; past that, against where the branch leaves main.
 function! GdiffBranchPoint()
-  let l:tips = FugitiveExecute(['for-each-ref', '--format=%(objectname)',
-    \ 'refs/heads']).stdout
+  " stdout ends in an empty line, which would match rev-list's.
+  let l:tips = filter(FugitiveExecute(['for-each-ref',
+    \ '--format=%(objectname)', 'refs/heads']).stdout, '!empty(v:val)')
   for l:sha in FugitiveExecute(['rev-list', '--first-parent', '--skip=1',
     \ '--max-count=10', 'HEAD']).stdout
     if index(l:tips, l:sha) >= 0
@@ -274,6 +275,27 @@ function! ReloadWatch()
   let g:reload_job = job_start(['inotifywait', '-qm', '-e', 'close_write,moved_to',
     \ '--format', '%w%f'] + l:dirs,
     \ {'out_cb': {-> mode() =~# '^[icR]' ? 0 : execute('silent! checktime')}})
+endfunction
+
+" After :w to a FUSE mount, reset the file's mtime to the one vim recorded.
+" Some FUSE filesystems update the mtime on the async release, after vim's
+" post-write stat, so the next :w or checktime reports a change.
+function! MtimePin()
+  let l:f = expand('<afile>:p')
+  if !filereadable(l:f) || !has('job') || !has('timers')
+    return
+  endif
+  let l:b = str2nr(expand('<abuf>'))
+  if getbufvar(l:b, 'fstype', '') ==# ''
+    call setbufvar(l:b, 'fstype',
+      \ trim(system('stat -f -c %T ' . shellescape(l:f))))
+  endif
+  if getbufvar(l:b, 'fstype') !~# '^fuse'
+    return
+  endif
+  " Served from the kernel's attr cache, so it matches what vim stored.
+  let l:m = trim(system('stat -c %.9Y ' . shellescape(l:f)))
+  call timer_start(100, {-> job_start(['touch', '-m', '-d', '@' . l:m, l:f])})
 endfunction
 
 " Jump from a +/- line of a review diff to that line of its file, pushed on the
@@ -384,6 +406,7 @@ au User lsp_buffer_enabled silent! call LspFunc()
 au BufReadPre * if &buftype ==# '' && expand('<afile>') !~# '^fugitive://'
   \ | silent! doautocmd <nomodeline> BufDelete | endif
 au FocusGained,BufEnter,InsertLeave,CmdlineLeave * silent! checktime
+au BufWritePost * call MtimePin()
 au BufReadPost,BufNewFile * call ReloadWatch()
 syntax on
 colo CandyPaper2

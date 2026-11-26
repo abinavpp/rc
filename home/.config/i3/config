@@ -34,7 +34,9 @@ client.urgent $red $black $white $black
 floating_modifier $m
 
 workspace_layout tabbed
-focus_on_window_activation urgent
+# The Claude in Chrome extension requests activation on every action. Cost: a
+# link opened into a running app no longer flags it.
+focus_on_window_activation none
 
 for_window [class="Swappy"] floating disable
 

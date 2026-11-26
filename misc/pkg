@@ -62,10 +62,15 @@
 0 openai-codex
 1 go rust rust-analyzer typescript typescript-language-server
 1 docker z3
+1 wine mingw-w64-gcc # build and run Windows binaries for cross-platform repros
+1 gdal python-osmium # OSM extracts + DEM tiles for tripmaster
+1 npm bun # Hardhat projects in the solx bench
 # 0 claude-code # [AUR]
+# 1 foundry-bin # [AUR] forge for Foundry projects in the solx bench
 # 0 yay # [AUR]
 # 0 ncurses5-compat-libs # [AUR] cuda-gdb needs it
 # 0 bear # [AUR]
+# 0 osmium-tool # [AUR]
 # 1 cuda
 
 # Network
@@ -77,6 +82,7 @@
 3 qbittorrent
 # 3 tor-browser # [AUR]
 # 3 google-chrome # [AUR]
+# 3 agent-browser # [AUR] browser automation CLI for Claude Code
 # 3 skypeforlinux-stable-bin # [AUR]
 # 3 slack-desktop # [AUR]
 

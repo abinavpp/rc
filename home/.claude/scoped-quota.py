@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Prints the model-scoped weekly limit, from the undocumented claude.ai usage
-# endpoint behind /usage.
+# endpoint behind /usage. With --all, prints every limit instead, one per
+# line: kind, model ("all" when unscoped), percent used, reset time (UTC).
 import json
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -11,7 +13,8 @@ CREDS = Path.home() / ".claude/.credentials.json"
 TTL = 300
 
 
-def fetch():
+def limits():
+    """Returns the usage endpoint's list of limits."""
     tok = json.loads(CREDS.read_text())["claudeAiOauth"]["accessToken"]
     req = urllib.request.Request(
         "https://api.anthropic.com/api/oauth/usage",
@@ -20,8 +23,20 @@ def fetch():
             "anthropic-beta": "oauth-2025-04-20",
         },
     )
-    d = json.load(urllib.request.urlopen(req, timeout=5))
-    for lim in d.get("limits", []):
+    return json.load(urllib.request.urlopen(req, timeout=5)).get("limits", [])
+
+
+def print_all():
+    """Prints every limit, uncached."""
+    for lim in limits():
+        model = ((lim.get("scope") or {}).get("model") or {}).get("display_name")
+        print(lim.get("kind"), model or "all", lim.get("percent"),
+              (lim.get("resets_at") or "")[:16])
+
+
+def fetch():
+    """Returns the statusline's line for the model-scoped weekly limit."""
+    for lim in limits():
         model = ((lim.get("scope") or {}).get("model") or {}).get("display_name")
         if lim.get("kind") == "weekly_scoped" and model:
             return f"{lim['percent']} {model} {(lim.get('resets_at') or '')[:16]}"
@@ -36,6 +51,7 @@ def cached():
 
 
 def main():
+    """Prints the statusline's line, refreshed at most every TTL seconds."""
     if CACHE.exists() and time.time() - CACHE.stat().st_mtime < TTL:
         print(cached(), end="")
         return
@@ -51,4 +67,7 @@ def main():
     print(out, end="")
 
 
-main()
+if "--all" in sys.argv[1:]:
+    print_all()
+else:
+    main()

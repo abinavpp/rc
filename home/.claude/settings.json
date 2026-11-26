@@ -3,6 +3,17 @@
     "defaultMode": "auto",
     "additionalDirectories": [
       "/home/abinavpp"
+    ],
+    "allow": [
+      "Bash(~/priv/*)",
+      "Bash($HOME/priv/*)",
+      "Bash(/home/abinavpp/priv/*)"
+    ],
+    "deny": [
+      "Read(~/priv/**)",
+      "Bash(* ~/priv/*)",
+      "Bash(* $HOME/priv/*)",
+      "Bash(* /home/abinavpp/priv/*)"
     ]
   },
   "model": "opus",
@@ -13,6 +24,21 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/title-gen.py"
+          },
+          {
+            "type": "command",
+            "command": "[ -n \"$TMUX_PANE\" ] && printf '\\a' > \"$(tmux display -p -t \"$TMUX_PANE\" '#{pane_tty}')\" || true"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$TMUX_PANE\" ] && printf '\\a' > \"$(tmux display -p -t \"$TMUX_PANE\" '#{pane_tty}')\" || true"
           }
         ]
       }
@@ -41,6 +67,7 @@
   "autoCompactEnabled": false,
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "voiceEnabled": true
 }

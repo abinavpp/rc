@@ -1,4 +1,24 @@
 #! /bin/bash
 
+start=$(date +%s)
 /usr/bin/google-chrome-stable --enable-features=WebUIDarkMode \
   --force-dark-mode "$@" &
+
+# Attach a fresh agent-browser daemon once a newly started Chrome has its
+# debug port up, so the "allow remote debugging" prompt comes once, at
+# launch. The daemon from the previous Chrome is killed with its
+# remembered tab: it would reconnect and open a blank tab. connect takes
+# the exact WebSocket URL, because --auto-connect connects twice and so
+# prompts twice.
+setsid -f bash -c '
+  f=~/.config/google-chrome/DevToolsActivePort
+  d=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/agent-browser
+  for _ in $(seq 30); do
+    if [ -f "$f" ] && [ "$(stat -c %Y "$f")" -ge '"$start"' ]; then
+      [ -f "$d/default.pid" ] && kill "$(cat "$d/default.pid")" && sleep 1
+      rm -f "$d/default.target"
+      agent-browser connect "ws://127.0.0.1:$(sed -n 1p "$f")$(sed -n 2p "$f")"
+      exit
+    fi
+    sleep 1
+  done' >/dev/null 2>&1
