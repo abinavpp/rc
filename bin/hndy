@@ -4,4 +4,12 @@
 
 sudo -n renice -n -20 -p $$ > /dev/null
 echo -20 | sudo -n tee /proc/$$/autogroup > /dev/null
+
+# Handy panics if no mic exists at startup; at login PipeWire may not have
+# one yet.
+for _ in {1..60}; do
+  pactl list sources short 2> /dev/null | grep -qv '\.monitor\s' && break
+  sleep 0.5
+done
+
 exec handy "$@"
