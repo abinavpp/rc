@@ -78,6 +78,7 @@
 0 iw wpa_supplicant iwd ethtool wget dhcpcd netctl
 0 traceroute nfs-utils iftop bind tcpdump
 0 openssh sshfs
+0 tailscale
 0 elinks
 3 qbittorrent
 # 3 tor-browser # [AUR]

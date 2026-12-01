@@ -1,9 +1,5 @@
 {
   "permissions": {
-    "defaultMode": "auto",
-    "additionalDirectories": [
-      "/home/abinavpp"
-    ],
     "allow": [
       "Bash(~/priv/*)",
       "Bash($HOME/priv/*)",
@@ -14,6 +10,10 @@
       "Bash(* ~/priv/*)",
       "Bash(* $HOME/priv/*)",
       "Bash(* /home/abinavpp/priv/*)"
+    ],
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/home/abinavpp"
     ]
   },
   "model": "opus",

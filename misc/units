@@ -6,6 +6,8 @@ system reflector.timer
 system paccache.timer
 system fstrim.timer
 system piavpn.service
-user claude-hub.service
+system tailscaled.service
+user claude-remote.service
 user rclone-gdrive.service
 user upgu.timer
+user x0vncserver.service

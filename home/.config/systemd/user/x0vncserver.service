@@ -1,0 +1,13 @@
+[Unit]
+Description=VNC share of the live X display
+StartLimitIntervalSec=0
+
+[Service]
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=%h/.Xauthority
+ExecStart=/usr/bin/x0vncserver -localhost -rfbport 5900 -SecurityTypes None
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
