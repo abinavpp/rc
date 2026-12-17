@@ -3,8 +3,8 @@
 hp=$'\U1F3A7\UFE0E'
 sp=$'\U1F568'
 
-pidf="${XDG_RUNTIME_DIR:-/tmp}/scrrec.pid"
-rec='{"name":"scrrec","markup":"none","color":"#d70000","full_text":"● REC"}'
+run="${XDG_RUNTIME_DIR:-/tmp}"
+declare -A rec=([rec-screen]="● SCREEN" [rec-audio]="● AUDIO")
 vol='(.*"name":"volume"[^}]*"full_text":")(.*)'
 
 i3status | while IFS= read -r line; do
@@ -17,8 +17,10 @@ i3status | while IFS= read -r line; do
     line="${BASH_REMATCH[1]}$p ${BASH_REMATCH[2]}"
   fi
 
-  if kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null && [[ $line == *'}]' ]]; then
-    line="${line%]},$rec]"
-  fi
+  for r in "${!rec[@]}"; do
+    if kill -0 "$(cat "$run/$r.pid" 2>/dev/null)" 2>/dev/null && [[ $line == *'}]' ]]; then
+      line="${line%]},{\"name\":\"$r\",\"markup\":\"none\",\"color\":\"#d70000\",\"full_text\":\"${rec[$r]}\"}]"
+    fi
+  done
   printf '%s\n' "$line"
 done

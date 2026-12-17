@@ -1,0 +1,37 @@
+#! /bin/bash
+
+# Toggle a recording into ~/eph: rec screen|audio
+
+pidf=$XDG_RUNTIME_DIR/rec-$1.pid
+if kill "$(cat "$pidf" 2> /dev/null)" 2> /dev/null; then
+  rm "$pidf"
+  exit
+fi
+
+speaker=$(pactl get-default-sink).monitor
+case $1 in
+  screen)
+    args=(
+      -f x11grab -framerate 30 -i "$DISPLAY"
+      -f pulse -i "$speaker"
+      -c:v libx264 -preset ultrafast -crf 28 -pix_fmt yuv420p
+      -c:a aac ~/eph/screenrec.mp4
+    )
+    ;;
+  audio)
+    rm -f ~/eph/{mic,speaker}.flac.txt
+    args=(
+      -f pulse -i echo-free-mic
+      -f pulse -i "$speaker"
+      -map 0 -ac 1 ~/eph/mic.flac
+      -map 1 -ac 1 ~/eph/speaker.flac
+    )
+    ;;
+  *)
+    echo "usage: rec screen|audio" >&2
+    exit 1
+    ;;
+esac
+
+echo $$ > "$pidf"
+exec ffmpeg -nostdin -y "${args[@]}" &> "$XDG_RUNTIME_DIR/rec-$1.log"
