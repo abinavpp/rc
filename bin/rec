@@ -1,0 +1,68 @@
+#! /bin/bash
+
+# Capture into ~/eph: rec screen|audio|shot|draw
+
+keep=5
+
+# Keep the last $keep of each file: the older ones are <name>.1.<ext> and up,
+# with <file>.* moving along.
+rotate() {
+  local f base ext i from g
+  for f; do
+    base=${f%.*}
+    ext=${f##*.}
+    rm -f "$base.$((keep - 1)).$ext" "$base.$((keep - 1)).$ext".*
+    for ((i = keep - 2; i >= 0; i--)); do
+      from=$base.$i.$ext
+      ((i)) || from=$f
+      for g in "$from" "$from".*; do
+        [[ -e $g ]] && mv "$g" "$base.$((i + 1)).$ext${g#"$from"}"
+      done
+    done
+  done
+}
+
+pidf=$XDG_RUNTIME_DIR/rec-$1.pid
+if kill "$(cat "$pidf" 2> /dev/null)" 2> /dev/null; then
+  rm "$pidf"
+  exit
+fi
+
+speaker=$(pactl get-default-sink).monitor
+case $1 in
+  shot | draw)
+    shot=~/eph/screenshot.png
+    rotate "$shot"
+    maim "$shot" || exit
+    [[ $1 == draw ]] && exec swappy -f "$shot" -o "$shot"
+    exec notify-send -t 800 shot
+    ;;
+  screen)
+    rotate ~/eph/screenrec.mp4
+    args=(
+      -f x11grab -framerate 30 -i "$DISPLAY"
+      -f pulse -i "$speaker"
+      -c:v libx264 -preset ultrafast -crf 28 -pix_fmt yuv420p
+      -c:a aac ~/eph/screenrec.mp4
+    )
+    ;;
+  audio)
+    # Without realtime priority for PipeWire, echo-free-mic drops speech under
+    # heavy CPU load. rtkit would give it that, but it also gets PipeWire
+    # clients such as mpv killed.
+    rotate ~/eph/{mic,speaker}.flac
+    args=(
+      -f pulse -i echo-free-mic
+      -f pulse -i "$speaker"
+      -map 0 -ac 1 ~/eph/mic.flac
+      -map 1 -ac 1 ~/eph/speaker.flac
+    )
+    ;;
+  *)
+    echo "usage: rec screen|audio|shot|draw" >&2
+    exit 1
+    ;;
+esac
+
+echo $$ > "$pidf"
+exec ffmpeg -nostdin -y "${args[@]}" &> "$XDG_RUNTIME_DIR/rec-$1.log"
