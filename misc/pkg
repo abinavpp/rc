@@ -64,6 +64,7 @@
 1 docker z3
 1 wine mingw-w64-gcc # build and run Windows binaries for cross-platform repros
 1 gdal python-osmium # OSM extracts + DEM tiles for tripmaster
+1 python-numpy python-scipy python-pandas python-matplotlib python-networkx # ~/pj scripts
 1 npm bun # Hardhat projects in the solx bench
 # 0 claude-code # [AUR]
 # 1 foundry-bin # [AUR] forge for Foundry projects in the solx bench
@@ -108,6 +109,7 @@
 3 obs-studio xarchiver
 # 3 oscar # [AUR]
 # 3 handy-bin # [AUR]
+# 3 chough-bin # [AUR]
 # 3 weasis-bin # [AUR]
 3 dcmtk gdcm python-pydicom # DICOM CLI: header dump, decode, render
 3 pavucontrol-qt
