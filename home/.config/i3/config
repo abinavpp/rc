@@ -114,3 +114,4 @@ bindsym $m+p exec --no-startup-id rec shot
 bindsym $m+Shift+p exec --no-startup-id rec draw
 bindsym $m+v exec --no-startup-id rec screen
 bindsym $m+Shift+v exec --no-startup-id rec audio
+bindsym --release $m+b exec xdotool type --clearmodifiers "$(xsel -ob)"
