@@ -118,5 +118,5 @@
 3 swappy otf-font-awesome # font-awesome: swappy toolbar icons
 3 libreoffice-fresh ghostscript unoconv zathura zathura-pdf-mupdf zathura-ps
 3 feh imagemagick gthumb
-3 mpv vlc libva-intel-driver
+3 mpv vlc vlc-plugin-ffmpeg libva-intel-driver
 3 freerdp
