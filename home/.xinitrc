@@ -8,7 +8,7 @@ export XCURSOR_SIZE=48
 xrdb -merge ~/.Xresources 2> /dev/null
 xrdb -merge ~/.Xmodmap 2> /dev/null
 
-mykb x
+setxkbmap mykb
 
 picom -b 2> /dev/null
 

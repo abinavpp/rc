@@ -1,0 +1,7 @@
+include "/usr/share/kbd/keymaps/i386/qwerty/us.map.gz"
+# Tab
+keycode 15 = SShift
+# Caps Lock
+keycode 58 = SCtrl
+# Left Shift
+keycode 42 = Tab

@@ -2,7 +2,6 @@
 
 sudo pacman -Sy --noconfirm archlinux-keyring
 sudo pacman -Syyu --noconfirm
-if [ "$DISPLAY" ]; then mykb x; fi
 yes | yay -Syu --answerdiff None --answerclean None --answerupgrade None
 orphans=$(pacman -Qdtq)
 [ "$orphans" ] && sudo pacman -Rns --noconfirm $orphans

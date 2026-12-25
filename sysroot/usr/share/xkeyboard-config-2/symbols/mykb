@@ -1,0 +1,29 @@
+default partial alphanumeric_keys modifier_keys
+xkb_symbols "basic" {
+    include "us"
+    include "ctrl(nocaps)"
+    include "mykb(tab_shift)"
+    include "mykb(sticky)"
+};
+
+hidden partial modifier_keys
+xkb_symbols "tab_shift" {
+    key <TAB> { [ Shift_L ], type[group1] = "ONE_LEVEL" };
+    key <LFSH> { type[group1] = "TWO_LEVEL", [ Tab, ISO_Left_Tab ] };
+    modifier_map Shift { <TAB> };
+    modifier_map None { <LFSH> };
+};
+
+// Latch actions, as X's own StickyKeys setting is off on every new keyboard
+hidden partial modifier_keys
+xkb_symbols "sticky" {
+    key <TAB>  { [ Shift_L ],   actions[group1] = [ LatchMods(modifiers=Shift,clearLocks,latchToLock) ] };
+    key <RTSH> { [ Shift_R ],   actions[group1] = [ LatchMods(modifiers=Shift,clearLocks,latchToLock) ] };
+    key <CAPS> { [ Control_L ], actions[group1] = [ LatchMods(modifiers=Control,clearLocks,latchToLock) ] };
+    key <LCTL> { [ Control_L ], actions[group1] = [ LatchMods(modifiers=Control,clearLocks,latchToLock) ] };
+    key <RCTL> { [ Control_R ], actions[group1] = [ LatchMods(modifiers=Control,clearLocks,latchToLock) ] };
+    key <LALT> { [ Alt_L ],     actions[group1] = [ LatchMods(modifiers=Mod1,clearLocks,latchToLock) ] };
+    key <RALT> { [ Alt_R ],     actions[group1] = [ LatchMods(modifiers=Mod1,clearLocks,latchToLock) ] };
+    key <LWIN> { [ Super_L ],   actions[group1] = [ LatchMods(modifiers=Mod4,clearLocks,latchToLock) ] };
+    key <RWIN> { [ Super_R ],   actions[group1] = [ LatchMods(modifiers=Mod4,clearLocks,latchToLock) ] };
+};

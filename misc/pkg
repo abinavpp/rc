@@ -92,7 +92,6 @@
 # ==============
 2 xorg-server xorg-xset xorg-xrandr xorg-xinit xorg-xinput xorg-xev xkeyboard-config
 2 vulkan-intel
-# 2 xkbset-git # [AUR]
 # 2 nvidia-xrun-git # [AUR]
 # 2 nvidia nvidia-settings nvidia-utils
 
